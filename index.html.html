@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarya Upadhyay — Data Science & AI Portfolio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js for Hero Neural Node Geometry -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#050507',
+                        charcoal: '#0B0C10',
+                        surface: '#111218',
+                        violetAccent: '#8B5CF6',
+                        indigoAccent: '#6366F1',
+                        lavenderAccent: '#C4B5FD',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #050507;
+            --text-primary: #F8FAFC;
+            --accent-violet: #8B5CF6;
+            --accent-blue: #3B82F6;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: rgba(139, 92, 246, 0.35);
+            color: #fff;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2029;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B5CF6;
+        }
+
+        .glass-panel {
+            background: rgba(17, 18, 24, 0.68);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .glass-card-hover {
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(139, 92, 246, 0.35);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(139, 92, 246, 0.12);
+        }
+
+        .text-gradient-violet {
+            background: linear-gradient(135deg, #FFFFFF 0%, #C4B5FD 50%, #8B5CF6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-primary-glow {
+            position: relative;
+            background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary-glow:hover {
+            box-shadow: 0 0 28px rgba(139, 92, 246, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .bg-grid-pattern {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        @keyframes scrollWheel {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(10px); opacity: 0; }
+        }
+        .animate-scroll-wheel {
+            animation: scrollWheel 1.8s infinite cubic-bezier(0.15, 0.41, 0.69, 0.94);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-violet-500/30 selection:text-white">
+
+    <!-- Subtle Noise Overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel border-violet-500/40 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+            <div class="w-8 h-8 rounded-full bg-violet-500/20 flex items-center justify-center text-violet-400 shrink-0">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <p id="toast-title" class="text-sm font-semibold text-white">Notification</p>
+                <p id="toast-message" class="text-xs text-slate-400 mt-0.5">Action completed.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate & Live Demo Modal -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <div class="glass-panel border border-white/15 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modal-card">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                    <span id="modal-badge" class="font-mono text-xs uppercase tracking-wider text-violet-300">Media Preview</span>
+                </div>
+                <button onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close modal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-visual-container" class="p-6 sm:p-8 max-h-[82vh] overflow-y-auto">
+                <!-- Dynamic Video or Certificate Image injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+            <!-- Brand Monogram -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center font-display font-bold text-white text-lg shadow-lg shadow-violet-500/20 group-hover:scale-105 transition-transform">
+                    AU
+                </div>
+                <span class="font-display font-semibold tracking-tight text-white text-base sm:text-lg">
+                    Aarya<span class="text-violet-400">.</span>
+                </span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-white transition-colors">About</a>
+                <a href="#stack" class="hover:text-white transition-colors">Tech Stack</a>
+                <a href="#work" class="hover:text-white transition-colors">Selected Work</a>
+                <a href="#credentials" class="hover:text-white transition-colors">Credentials</a>
+            </nav>
+
+            <!-- Desktop CTA & Mobile Trigger -->
+            <div class="flex items-center gap-4">
+                <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all">
+                    <span>Let's Connect</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-400"></i>
+                </a>
+
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-5 h-5" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden glass-panel border-b border-white/10 px-6 py-6 space-y-4">
+            <a href="#about" class="block py-2 text-base font-medium text-slate-300 hover:text-white mobile-link">About</a>
+            <a href="#stack" class="block py-2 text-base font-medium text-slate-300 hover:text-white mobile-link">Tech Stack</a>
+            <a href="#work" class="block py-2 text-base font-medium text-slate-300 hover:text-white mobile-link">Selected Work</a>
+            <a href="#credentials" class="block py-2 text-base font-medium text-slate-300 hover:text-white mobile-link">Credentials</a>
+            <div class="pt-2 border-t border-white/10">
+                <a href="#contact" class="flex items-center justify-center gap-2 w-full py-3 rounded-xl btn-primary-glow text-sm font-semibold text-white mobile-link">
+                    <span>Let's Connect</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         1. HERO SECTION
+    =========================================== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden bg-grid-pattern">
+        <div class="glow-orb w-[500px] h-[500px] bg-violet-600/20 -top-24 -left-24"></div>
+        <div class="glow-orb w-[450px] h-[450px] bg-blue-600/15 bottom-0 right-0"></div>
+
+        <!-- Interactive 3D Neural Canvas Background -->
+        <div id="hero-canvas-container" class="absolute inset-0 z-0 opacity-85"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-8 space-y-7">
+                    <!-- Availability Pill -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-panel border-violet-500/30">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                            </span>
+                            <span class="font-mono text-xs text-slate-300 tracking-wide">Open to Data Science & AI Opportunities</span>
+                        </div>
+                    </div>
+
+                    <!-- Intro Eyebrow -->
+                    <p class="font-mono text-sm sm:text-base tracking-[0.2em] uppercase text-violet-400 font-medium">
+                        HI, I AM AARYA UPADHYAY.
+                    </p>
+
+                    <!-- Main Oversized Headline -->
+                    <h1 class="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-bold tracking-tight leading-[1.04] text-white">
+                        Turning Data Into <br class="hidden sm:block" />
+                        <span class="text-gradient-violet">Intelligence.</span>
+                    </h1>
+
+                    <!-- Supporting Text -->
+                    <p class="text-base sm:text-lg md:text-xl text-slate-400 max-w-2xl leading-relaxed font-normal">
+                        Exploring the intersection of Data Science, Machine Learning, and Artificial Intelligence to build meaningful real-world solutions.
+                    </p>
+
+                    <!-- Role Tagline -->
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-mono text-slate-300 pt-1">
+                        <span class="text-lavenderAccent">Aspiring Data Scientist</span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-lavenderAccent">AI Enthusiast</span>
+                    </div>
+
+                    <!-- Primary & Secondary CTAs -->
+                    <div class="flex flex-wrap items-center gap-4 pt-3">
+                        <a href="#work" class="btn-primary-glow px-7 py-4 rounded-2xl font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-white inline-flex items-center gap-3">
+                            <span>EXPLORE MY WORK</span>
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#contact" class="px-7 py-4 rounded-2xl glass-panel hover:bg-white/10 border border-white/15 font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-white inline-flex items-center gap-3 transition-all">
+                            <span>LET'S CONNECT</span>
+                            <i data-lucide="terminal" class="w-4 h-4 text-violet-400"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <a href="#about" class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-500 hover:text-violet-400 transition-colors z-10">
+            <span class="font-mono text-[10px] uppercase tracking-[0.25em]">Scroll</span>
+            <div class="w-5 h-8 rounded-full border border-white/20 flex justify-center p-1.5">
+                <div class="w-1 h-2 rounded-full bg-violet-400 animate-scroll-wheel"></div>
+            </div>
+        </a>
+    </section>
+
+    <!-- ==========================================
+         2. ABOUT ME — EDITORIAL SPLIT LAYOUT
+    =========================================== -->
+    <section id="about" class="relative py-28 sm:py-36 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+                <!-- Left Column: Section Index & Academic Info Blocks -->
+                <div class="lg:col-span-5 space-y-6 reveal-up">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-xs text-violet-400">01 //</span>
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Identity & Background</span>
+                    </div>
+
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+                        Beyond the <span class="text-gradient-violet">Code.</span>
+                    </h2>
+
+                    <div class="space-y-4 pt-2">
+                        <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                            <div class="flex items-center gap-2 text-violet-400 mb-1.5">
+                                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                                <span class="font-mono text-[11px] uppercase tracking-wider">Education</span>
+                            </div>
+                            <p class="text-sm font-semibold text-white">BTech in CSE — Data Science</p>
+                            <p class="text-xs text-slate-400 mt-1">Lakshmi Narain College of Technology Excellence, Bhopal</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                                <div class="flex items-center gap-2 text-indigo-400 mb-1.5">
+                                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                                    <span class="font-mono text-[11px] uppercase tracking-wider">Core Focus</span>
+                                </div>
+                                <p class="text-xs font-medium text-slate-200 leading-relaxed">Data Science, ML, Generative AI & RAG</p>
+                            </div>
+
+                            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                                <div class="flex items-center gap-2 text-violet-400 mb-1.5">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    <span class="font-mono text-[11px] uppercase tracking-wider">Location</span>
+                                </div>
+                                <p class="text-xs font-medium text-slate-200 leading-relaxed">Bhopal, Madhya Pradesh, India</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Editorial Narrative -->
+                <div class="lg:col-span-7 space-y-6 text-slate-300 text-base sm:text-lg leading-relaxed reveal-up">
+                    <p class="text-xl sm:text-2xl font-display font-medium text-white leading-snug">
+                        I'm Aarya Upadhyay, a Computer Science student specialising in Data Science at Lakshmi Narain College of Technology Excellence, Bhopal.
+                    </p>
+                    <p class="text-slate-400">
+                        I enjoy exploring how technology can transform raw data into meaningful insights and intelligent applications. My learning journey revolves around Python, Machine Learning, Generative AI, and building practical software solutions.
+                    </p>
+                    <p class="text-slate-400">
+                        Through academic projects, internships, and continuous experimentation, I'm developing the ability to approach problems analytically and turn ideas into working applications.
+                    </p>
+                    <p class="text-slate-400">
+                        I'm particularly interested in the evolving world of AI and data-driven technologies.
+                    </p>
+
+                    <div class="pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div>
+                            <p class="font-mono text-xs uppercase tracking-wider text-violet-400 mb-1">Domain</p>
+                            <p class="text-sm font-medium text-white">Data Science & AI</p>
+                        </div>
+                        <div>
+                            <p class="font-mono text-xs uppercase tracking-wider text-violet-400 mb-1">Architecture</p>
+                            <p class="text-sm font-medium text-white">RAG & Local LLMs</p>
+                        </div>
+                        <div>
+                            <p class="font-mono text-xs uppercase tracking-wider text-violet-400 mb-1">Approach</p>
+                            <p class="text-sm font-medium text-white">Analytical & Practical</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         3. TECH STACK — INTERACTIVE ARCHITECTURE
+    =========================================== -->
+    <section id="stack" class="relative py-28 sm:py-36 border-t border-white/5 bg-charcoal/50">
+        <div class="glow-orb w-[450px] h-[450px] bg-violet-600/10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-up">
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="font-mono text-xs text-violet-400">02 //</span>
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Technical Arsenal</span>
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+                        What I <span class="text-gradient-violet">Work With.</span>
+                    </h2>
+                </div>
+
+                <!-- Interactive Filter Tabs -->
+                <div class="flex flex-wrap gap-2" id="stack-filters">
+                    <button data-filter="all" class="stack-filter-btn active px-4 py-2 rounded-xl font-mono text-xs uppercase tracking-wider bg-violet-600 text-white transition-all">All</button>
+                    <button data-filter="programming" class="stack-filter-btn px-4 py-2 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/5 text-slate-400 hover:text-white transition-all">Programming</button>
+                    <button data-filter="datascience" class="stack-filter-btn px-4 py-2 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/5 text-slate-400 hover:text-white transition-all">Data Science</button>
+                    <button data-filter="mlai" class="stack-filter-btn px-4 py-2 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/5 text-slate-400 hover:text-white transition-all">ML & AI</button>
+                    <button data-filter="tools" class="stack-filter-btn px-4 py-2 rounded-xl font-mono text-xs uppercase tracking-wider bg-white/5 text-slate-400 hover:text-white transition-all">Tools</button>
+                </div>
+            </div>
+
+            <!-- Grouped Skill Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="stack-grid">
+                <!-- Category 1: Programming -->
+                <div class="stack-card glass-panel glass-card-hover rounded-3xl p-8 reveal-up" data-category="programming">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+                                <i data-lucide="code-2" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Programming</h3>
+                                <p class="font-mono text-xs text-slate-400">Core Languages & Querying</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-500">01</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-violet-500/40 text-sm font-medium text-slate-200 transition-colors">Python</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-violet-500/40 text-sm font-medium text-slate-200 transition-colors">SQL</span>
+                    </div>
+                </div>
+
+                <!-- Category 2: Data Science -->
+                <div class="stack-card glass-panel glass-card-hover rounded-3xl p-8 reveal-up" data-category="datascience">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Data Science</h3>
+                                <p class="font-mono text-xs text-slate-400">Analysis & Wrangling</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-500">02</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 text-sm font-medium text-slate-200 transition-colors">Pandas</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 text-sm font-medium text-slate-200 transition-colors">NumPy</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 text-sm font-medium text-slate-200 transition-colors">Matplotlib</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 text-sm font-medium text-slate-200 transition-colors">Data Cleaning</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-blue-500/40 text-sm font-medium text-slate-200 transition-colors">Exploratory Data Analysis</span>
+                    </div>
+                </div>
+
+                <!-- Category 3: Machine Learning & AI -->
+                <div class="stack-card glass-panel glass-card-hover rounded-3xl p-8 reveal-up" data-category="mlai">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Machine Learning & AI</h3>
+                                <p class="font-mono text-xs text-slate-400">Predictive Models & Generative Systems</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-500">03</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">Scikit-learn</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">TensorFlow</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">Machine Learning</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">Deep Learning Fundamentals</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">Generative AI</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-indigo-500/40 text-sm font-medium text-slate-200 transition-colors">RAG</span>
+                    </div>
+                </div>
+
+                <!-- Category 4: Tools & Development -->
+                <div class="stack-card glass-panel glass-card-hover rounded-3xl p-8 reveal-up" data-category="tools">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                                <i data-lucide="wrench" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Tools & Development</h3>
+                                <p class="font-mono text-xs text-slate-400">Vector Stores, Local LLMs & Workflow</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-500">04</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">Streamlit</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">Git</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">GitHub</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">ChromaDB</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">Ollama</span>
+                        <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/40 text-sm font-medium text-slate-200 transition-colors">Jupyter Notebook</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         4. SELECTED WORK — FLAGSHIP PROJECT SHOWCASES
+    =========================================== -->
+    <section id="work" class="relative py-28 sm:py-36 border-t border-white/5">
+        <div class="glow-orb w-[600px] h-[600px] bg-violet-600/15 top-32 -right-40"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+            <!-- Section Header -->
+            <div class="max-w-3xl mb-20 reveal-up">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="font-mono text-xs text-violet-400">03 //</span>
+                    <span class="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Selected Engineering Work</span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-5">
+                    Featured <span class="text-gradient-violet">Projects.</span>
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg">
+                    End-to-end applications spanning Retrieval-Augmented Generation, predictive health analytics, and computer vision.
+                </p>
+            </div>
+
+            <div class="space-y-24">
+                <!-- ==========================================
+                     PROJECT 01 — POLYSENSE AI (FEATURED)
+                =========================================== -->
+                <article class="glass-panel rounded-[2rem] border border-violet-500/25 overflow-hidden shadow-2xl shadow-violet-950/20 reveal-up">
+                    <div class="p-8 sm:p-10 lg:p-12">
+                        <!-- Top Meta Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3.5 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 font-mono text-xs font-semibold text-violet-300">
+                                    PROJECT 01 — FEATURED
+                                </span>
+                                <span class="font-mono text-xs text-slate-400">
+                                    Generative AI / Retrieval-Augmented Generation
+                                </span>
+                            </div>
+                            <span class="font-mono text-xs text-violet-400 uppercase tracking-widest">PolySense AI</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                            <!-- Left Details -->
+                            <div class="lg:col-span-6 space-y-6">
+                                <h3 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                                    Understanding Insurance Policies, Intelligently.
+                                </h3>
+
+                                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                                    PolySense AI is a document-based RAG application that simplifies health insurance policy understanding. Users can upload policy documents and ask questions, while the system processes documents, creates embeddings, performs semantic retrieval, and generates context-based responses using a locally running language model.
+                                </p>
+
+                                <!-- Implemented Functionality -->
+                                <div class="space-y-2.5 pt-2">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-violet-300">Implemented Architecture</p>
+                                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>PDF & text document ingestion</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>Text extraction & chunking</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>Sentence Transformer embeddings</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>ChromaDB vector storage</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>Semantic retrieval pipeline</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-violet-400 shrink-0"></i>
+                                            <span>Ollama local LLM & Streamlit UI</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Tech Stack Badges -->
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-lavenderAccent">Python</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-lavenderAccent">Streamlit</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-lavenderAccent">Sentence Transformers</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-lavenderAccent">ChromaDB</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-lavenderAccent">Ollama</span>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex flex-wrap items-center gap-4 pt-3">
+                                    <a href="https://github.com/Aarya-upadhyay/PolySense-AI" target="_blank" rel="noopener noreferrer" class="btn-primary-glow px-6 py-3.5 rounded-xl font-mono text-xs font-semibold uppercase tracking-wider text-white inline-flex items-center gap-2.5">
+                                        <i data-lucide="github" class="w-4 h-4"></i>
+                                        <span>GitHub Repository</span>
+                                    </a>
+                                    <button onclick="openPolySenseDemoModal()" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 inline-flex items-center gap-2.5 transition-all">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-violet-400"></i>
+                                        <span>Live Demo (Recording)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Right Actual Screenshot Slot -->
+                            <div class="lg:col-span-6">
+                                <div class="relative rounded-2xl border border-white/15 bg-obsidian overflow-hidden shadow-2xl">
+                                    <!-- Browser Window Header -->
+                                    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/70"></span>
+                                        </div>
+                                        <span class="font-mono text-[11px] text-slate-400">localhost:8503 — PolySense AI</span>
+                                        <span class="w-6"></span>
+                                    </div>
+
+                                    <!-- Actual Screenshot Preview Slot -->
+                                    <div class="relative bg-surface flex items-center justify-center overflow-hidden">
+                                        <img id="polysense-img" src="Screenshot 2026-12-05 063100.png" alt="PolySense AI Application Screenshot" class="w-full h-auto object-contain block" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='Screenshot 2026-12-05 063100.jpg';}else if(this.dataset.tried==='1'){this.dataset.tried='2';this.src='Screenshot 2026-12-05 063100_2.jpg';}else if(this.dataset.tried==='2'){this.dataset.tried='3';this.src='Screenshot 2026-12-05 063100.jpeg';}else{this.classList.add('hidden');document.getElementById('polysense-img-fallback').classList.remove('hidden');}">
+                                        <div id="polysense-img-fallback" class="hidden aspect-[16/10] w-full flex flex-col items-center justify-center p-6 text-center space-y-2">
+                                            <p class="font-mono text-xs text-violet-300">PolySense AI — Health Insurance Policy Intelligence Platform</p>
+                                            <p class="text-xs text-slate-400">Screenshot 2026-12-05 063100</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- ==========================================
+                     PROJECT 02 — INSUREEASE
+                =========================================== -->
+                <article class="glass-panel glass-card-hover rounded-[2rem] border border-white/10 overflow-hidden reveal-up">
+                    <div class="p-8 sm:p-10 lg:p-12">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 font-mono text-xs font-semibold text-blue-300">
+                                    PROJECT 02
+                                </span>
+                                <span class="font-mono text-xs text-slate-400">
+                                    Machine Learning / Predictive Analytics
+                                </span>
+                            </div>
+                            <span class="font-mono text-xs text-blue-400 uppercase tracking-widest">InsurEase</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                            <!-- Left Visual Screenshot Slot -->
+                            <div class="lg:col-span-6 order-2 lg:order-1">
+                                <div class="relative rounded-2xl border border-white/10 bg-obsidian overflow-hidden shadow-xl">
+                                    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                        </div>
+                                        <span class="font-mono text-[11px] text-slate-500">insurease.predictive.model</span>
+                                        <span class="w-6"></span>
+                                    </div>
+
+                                    <div class="relative bg-gradient-to-br from-blue-950/30 via-obsidian to-surface flex flex-col items-center justify-center overflow-hidden">
+                                        <img id="insurease-img" src="Screenshot 2026-12-13 214905.png" alt="InsurEase Application Screenshot" class="w-full h-auto object-contain block" onerror="this.classList.add('hidden'); document.getElementById('insurease-img-fallback').classList.remove('hidden');">
+                                        <div id="insurease-img-fallback" class="hidden aspect-[16/10] w-full flex flex-col items-center justify-center p-8 text-center">
+                                            <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4">
+                                                <i data-lucide="activity" class="w-7 h-7"></i>
+                                            </div>
+                                            <p class="font-mono text-xs uppercase tracking-widest text-blue-300 mb-1.5">InsurEase — Predictive Analytics</p>
+                                            <p class="text-xs text-slate-400 max-w-xs">
+                                                Regression Analytics & Health Cost Estimation UI (XGBoost R² ≈ 0.82)
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Details -->
+                            <div class="lg:col-span-6 space-y-6 order-1 lg:order-2">
+                                <h3 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                                    Predicting Health Insurance Costs with Machine Learning.
+                                </h3>
+
+                                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                                    InsurEase is a machine learning application designed to predict health insurance costs using user information. The project incorporates data preprocessing, feature extraction, model training, evaluation, and prediction.
+                                </p>
+
+                                <div class="space-y-2.5 pt-2">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-blue-300">Key Engineering Highlights</p>
+                                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>Manual & lab report input workflow</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>Data preprocessing & cleaning</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>Outlier & noise handling</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>Feature extraction & label encoding</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>Regression algorithm benchmarking</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400 shrink-0"></i>
+                                            <span>XGBoost achieved R² ≈ 0.82</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">Python</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">Pandas</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">NumPy</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">Scikit-learn</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">XGBoost</span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-4 pt-3">
+                                    <a href="https://github.com/Riddhima0405/InsurEase-healthcostpredictor" target="_blank" rel="noopener noreferrer" class="btn-primary-glow px-6 py-3.5 rounded-xl font-mono text-xs font-semibold uppercase tracking-wider text-white inline-flex items-center gap-2.5">
+                                        <i data-lucide="github" class="w-4 h-4"></i>
+                                        <span>GitHub Repository</span>
+                                    </a>
+                                    <button onclick="showNotification('InsurEase Live Demo', 'Live deployment URL will be attached soon.')" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 inline-flex items-center gap-2.5 transition-all">
+                                        <i data-lucide="external-link" class="w-4 h-4 text-blue-400"></i>
+                                        <span>Live Demo</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- ==========================================
+                     PROJECT 03 — PLANTCARE AI
+                =========================================== -->
+                <article class="glass-panel glass-card-hover rounded-[2rem] border border-white/10 overflow-hidden reveal-up">
+                    <div class="p-8 sm:p-10 lg:p-12">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 font-mono text-xs font-semibold text-indigo-300">
+                                    PROJECT 03
+                                </span>
+                                <span class="font-mono text-xs text-slate-400">
+                                    Deep Learning / Computer Vision
+                                </span>
+                            </div>
+                            <span class="font-mono text-xs text-indigo-400 uppercase tracking-widest">PlantCare AI</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                            <!-- Left Details -->
+                            <div class="lg:col-span-6 space-y-6">
+                                <h3 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                                    Recognising Plant Diseases Through AI.
+                                </h3>
+
+                                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                                    PlantCare AI is a plant disease classification project using transfer learning with MobileNetV2. It uses the New Plant Diseases dataset containing approximately 87,000 images across 38 classes.
+                                </p>
+
+                                <div class="space-y-2.5 pt-2">
+                                    <p class="font-mono text-xs uppercase tracking-wider text-indigo-300">Implemented Pipeline</p>
+                                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                                            <span>Image preprocessing & augmentation</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                                            <span>Transfer learning via MobileNetV2</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                                            <span>Model training & validation</span>
+                                        </li>
+                                        <li class="flex items-center gap-2">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                                            <span>38-class disease classification</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-2">
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">Python</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">TensorFlow</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">Keras</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs text-slate-200">MobileNetV2</span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-4 pt-3">
+                                    <a href="https://github.com/aaradhya-shrivastava/plantcare-ai" target="_blank" rel="noopener noreferrer" class="btn-primary-glow px-6 py-3.5 rounded-xl font-mono text-xs font-semibold uppercase tracking-wider text-white inline-flex items-center gap-2.5">
+                                        <i data-lucide="github" class="w-4 h-4"></i>
+                                        <span>GitHub Repository</span>
+                                    </a>
+                                    <button onclick="showNotification('PlantCare AI Demo', 'Live demo placeholder — connect deployment link when ready.')" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 inline-flex items-center gap-2.5 transition-all">
+                                        <i data-lucide="external-link" class="w-4 h-4 text-indigo-400"></i>
+                                        <span>Live Demo</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Right Visual Screenshot Slot -->
+                            <div class="lg:col-span-6">
+                                <div class="relative rounded-2xl border border-white/10 bg-obsidian overflow-hidden shadow-xl">
+                                    <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
+                                        </div>
+                                        <span class="font-mono text-[11px] text-slate-500">plantcare.vision.classifier</span>
+                                        <span class="w-6"></span>
+                                    </div>
+
+                                    <div class="relative aspect-[16/10] bg-gradient-to-br from-indigo-950/35 via-obsidian to-surface flex flex-col items-center justify-center overflow-hidden">
+                                        <img id="plantcare-img" src="image.png" alt="PlantCare AI Application Screenshot" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('plantcare-img-fallback').classList.remove('hidden');">
+                                        <div id="plantcare-img-fallback" class="hidden flex flex-col items-center justify-center p-8 text-center">
+                                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-4">
+                                                <i data-lucide="scan-eye" class="w-7 h-7"></i>
+                                            </div>
+                                            <p class="font-mono text-xs uppercase tracking-widest text-indigo-300 mb-1.5">PlantCare AI — Disease Detection</p>
+                                            <p class="text-xs text-slate-400 max-w-xs">
+                                                Computer Vision Leaf Diagnostics (~87,000 Images / 38 Classes)
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="relative bg-gradient-to-br from-indigo-950/35 via-obsidian to-surface flex flex-col items-center justify-center overflow-hidden">
+                                        <img id="plantcare-img" src="image.png" alt="PlantCare AI Application Screenshot" class="w-full h-auto object-contain block" onerror="this.classList.add('hidden'); document.getElementById('plantcare-img-fallback').classList.remove('hidden');">
+                                        <div id="plantcare-img-fallback" class="hidden aspect-[16/10] w-full flex flex-col items-center justify-center p-8 text-center">
+                                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-4">
+                                                <i data-lucide="scan-eye" class="w-7 h-7"></i>
+                                            </div>
+                                            <p class="font-mono text-xs uppercase tracking-widest text-indigo-300 mb-1.5">PlantCare AI — Disease Detection</p>
+                                            <p class="text-xs text-slate-400 max-w-xs">
+                                                Computer Vision Leaf Diagnostics (~87,000 Images / 38 Classes)
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         5. EXPERIENCE & CERTIFICATIONS
+    =========================================== -->
+    <section id="credentials" class="relative py-28 sm:py-36 border-t border-white/5 bg-charcoal/40">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="max-w-3xl mb-16 reveal-up">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="font-mono text-xs text-violet-400">04 //</span>
+                    <span class="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">Verified Credentials</span>
+                </div>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+                    Learning That Builds <span class="text-gradient-violet">Capability.</span>
+                </h2>
+            </div>
+
+            <!-- 3 Credential Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Credential 1 -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div>
+                        <div class="relative rounded-2xl border border-white/10 bg-obsidian/90 mb-6 flex flex-col items-center justify-center overflow-hidden group">
+                            <img id="cert-dbms1-img" src="Screenshot 2026-12-13 142216.png" alt="Infosys Springboard DBMS Part 1 Certificate" class="w-full h-auto object-contain block" onerror="this.classList.add('hidden'); document.getElementById('cert-dbms1-fallback').classList.remove('hidden');">
+                            <div id="cert-dbms1-fallback" class="hidden aspect-[16/10] w-full flex items-center justify-center p-4 text-center">
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-violet-300 block">Infosys Springboard — DBMS Part 1</span>
+                            </div>
+                        </div>
+
+                        <p class="font-mono text-xs text-violet-400 mb-1.5">Infosys Springboard</p>
+                        <h3 class="font-display text-lg font-bold text-white leading-snug mb-4">
+                            Database Management System Part 1
+                        </h3>
+                    </div>
+
+                    <button onclick="openCertificateModal('dbms1')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-violet-500/20 border border-white/10 hover:border-violet-500/40 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 hover:text-white inline-flex items-center justify-center gap-2 transition-all">
+                        <span>View Certificate</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-400"></i>
+                    </button>
+                </div>
+
+                <!-- Credential 2 -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div>
+                        <div class="relative rounded-2xl border border-white/10 bg-obsidian/90 mb-6 flex flex-col items-center justify-center overflow-hidden group">
+                            <img id="cert-dbms2-img" src="Screenshot 2026-12-13 142230.png" alt="Infosys Springboard DBMS Part 2 Certificate" class="w-full h-auto object-contain block" onerror="this.classList.add('hidden'); document.getElementById('cert-dbms2-fallback').classList.remove('hidden');">
+                            <div id="cert-dbms2-fallback" class="hidden aspect-[16/10] w-full flex items-center justify-center p-4 text-center">
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-violet-300 block">Infosys Springboard — DBMS Part 2</span>
+                            </div>
+                        </div>
+
+                        <p class="font-mono text-xs text-violet-400 mb-1.5">Infosys Springboard</p>
+                        <h3 class="font-display text-lg font-bold text-white leading-snug mb-4">
+                            Database Management System Part 2
+                        </h3>
+                    </div>
+
+                    <button onclick="openCertificateModal('dbms2')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-violet-500/20 border border-white/10 hover:border-violet-500/40 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 hover:text-white inline-flex items-center justify-center gap-2 transition-all">
+                        <span>View Certificate</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-400"></i>
+                    </button>
+                </div>
+
+                <!-- Credential 3 -->
+                <div class="glass-panel glass-card-hover rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div>
+                        <div class="relative rounded-2xl border border-white/10 bg-obsidian/90 mb-6 flex flex-col items-center justify-center overflow-hidden group">
+                            <img id="cert-wipro-img" src="Screenshot 2026-12-13 142520.png" alt="Wipro TalentNext Data Science with Python Certificate" class="w-full h-auto object-contain block" onerror="this.classList.add('hidden'); document.getElementById('cert-wipro-fallback').classList.remove('hidden');">
+                            <div id="cert-wipro-fallback" class="hidden aspect-[16/10] w-full flex items-center justify-center p-4 text-center">
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-indigo-300 block">Wipro TalentNext — Data Science with Python</span>
+                            </div>
+                        </div>
+
+                        <p class="font-mono text-xs text-indigo-400 mb-1.5">Wipro TalentNext</p>
+                        <h3 class="font-display text-lg font-bold text-white leading-snug mb-4">
+                            Data Science with Python
+                        </h3>
+                    </div>
+
+                    <button onclick="openCertificateModal('wipro')" class="w-full py-3 rounded-xl bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-500/40 font-mono text-xs font-semibold uppercase tracking-wider text-slate-200 hover:text-white inline-flex items-center justify-center gap-2 transition-all">
+                        <span>View Certificate</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         6. CONTACT — LET'S CONNECT
+    =========================================== -->
+    <section id="contact" class="relative py-28 sm:py-36 border-t border-white/5 overflow-hidden">
+        <div class="glow-orb w-[550px] h-[550px] bg-violet-600/20 bottom-0 left-1/2 -translate-x-1/2"></div>
+
+        <div class="max-w-5xl mx-auto px-6 lg:px-10 relative z-10 text-center reveal-up">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel border-violet-500/30 mb-6">
+                <span class="font-mono text-xs uppercase tracking-[0.2em] text-violet-300">05 // Initiate Connection</span>
+            </div>
+
+            <h2 class="font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white mb-6">
+                Have an Idea? <br class="sm:hidden" />
+                <span class="text-gradient-violet">Let's Build It.</span>
+            </h2>
+
+            <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-12">
+                I'm always open to connecting, learning, collaborating, and exploring opportunities in Data Science, Artificial Intelligence, and Software Development.
+            </p>
+
+            <!-- Contact Cards Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 text-left">
+                <!-- Email -->
+                <button onclick="copyEmailAddress()" class="glass-panel glass-card-hover p-5 rounded-2xl border border-white/10 flex items-center justify-between group">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">Email</p>
+                        <p class="text-sm font-medium text-white group-hover:text-violet-300 transition-colors">aaryau.2005@gmail.com</p>
+                    </div>
+                    <i data-lucide="copy" class="w-4 h-4 text-slate-400 group-hover:text-violet-400"></i>
+                </button>
+
+                <!-- LinkedIn -->
+                <a href="https://www.linkedin.com/in/aarya-upadhyay-109a32291/" target="_blank" rel="noopener noreferrer" class="glass-panel glass-card-hover p-5 rounded-2xl border border-white/10 flex items-center justify-between group">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">LinkedIn</p>
+                        <p class="text-sm font-medium text-white group-hover:text-blue-300 transition-colors">Aarya Upadhyay</p>
+                    </div>
+                    <i data-lucide="linkedin" class="w-4 h-4 text-slate-400 group-hover:text-blue-400"></i>
+                </a>
+
+                <!-- GitHub -->
+                <a href="https://github.com/Aarya-upadhyay" target="_blank" rel="noopener noreferrer" class="glass-panel glass-card-hover p-5 rounded-2xl border border-white/10 flex items-center justify-between group">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">GitHub</p>
+                        <p class="text-sm font-medium text-white group-hover:text-violet-300 transition-colors">@Aarya-upadhyay</p>
+                    </div>
+                    <i data-lucide="github" class="w-4 h-4 text-slate-400 group-hover:text-violet-400"></i>
+                </a>
+            </div>
+
+            <!-- Primary Contact CTA -->
+            <a href="mailto:aaryau.2005@gmail.com" class="btn-primary-glow px-9 py-4 rounded-2xl font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-white inline-flex items-center gap-3">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Start a Conversation</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         7. MINIMAL FOOTER
+    =========================================== -->
+    <footer class="border-t border-white/10 py-12 bg-obsidian">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <p class="font-display font-bold text-white text-lg">Aarya Upadhyay</p>
+                <p class="font-mono text-xs text-slate-400 mt-1">
+                    Curious Mind. Data-Driven Thinking. Continuous Building.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-5 text-slate-400">
+                <a href="https://github.com/Aarya-upadhyay" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" aria-label="GitHub">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/aarya-upadhyay-109a32291/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" aria-label="LinkedIn">
+                    <i data-lucide="linkedin" class="w-5 h-5"></i>
+                </a>
+                <a href="mailto:aaryau.2005@gmail.com" class="hover:text-white transition-colors" aria-label="Email">
+                    <i data-lucide="mail" class="w-5 h-5"></i>
+                </a>
+            </div>
+
+            <p class="font-mono text-xs text-slate-500">
+                &copy; <span id="year"></span> Aarya Upadhyay.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         JAVASCRIPT INTERACTIVITY & THREE.JS
+    =========================================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Set current year in footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Sticky Navbar Blur on Scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 30) {
+                navbar.classList.add('glass-panel', 'border-white/10');
+                navbar.classList.remove('border-transparent');
+            } else {
+                navbar.classList.remove('glass-panel', 'border-white/10');
+                navbar.classList.add('border-transparent');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+                menuIcon.setAttribute('data-lucide', 'x');
+            } else {
+                mobileMenu.classList.add('hidden');
+                menuIcon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIcon.setAttribute('data-lucide', 'menu');
+                lucide.createIcons();
+            });
+        });
+
+        // Scroll Reveal Observer
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+
+        // Interactive Tech Stack Filter
+        const filterBtns = document.querySelectorAll('.stack-filter-btn');
+        const stackCards = document.querySelectorAll('.stack-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-violet-600', 'text-white');
+                    b.classList.add('bg-white/5', 'text-slate-400');
+                });
+                btn.classList.add('bg-violet-600', 'text-white');
+                btn.classList.remove('bg-white/5', 'text-slate-400');
+
+                const filter = btn.getAttribute('data-filter');
+                stackCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => card.classList.add('is-visible'), 20);
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Toast Notification System
+        let toastTimeout;
+        function showNotification(title, message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3600);
+        }
+
+        // Copy Email Helper
+        function copyEmailAddress() {
+            const email = 'aaryau.2005@gmail.com';
+            const tempInput = document.createElement('input');
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showNotification('Email Copied', 'Copied aaryau.2005@gmail.com to clipboard.');
+        }
+
+        // Media Attachment & Modal Controls
+        const previewModal = document.getElementById('preview-modal');
+        const modalCard = document.getElementById('modal-card');
+        const modalVisualContainer = document.getElementById('modal-visual-container');
+        const customMediaUrls = {};
+
+        function loadLocalMedia(event, imgId, fallbackId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                customMediaUrls[imgId] = dataUrl;
+                const imgEl = document.getElementById(imgId);
+                const fallbackEl = document.getElementById(fallbackId);
+                if (imgEl) {
+                    imgEl.src = dataUrl;
+                    imgEl.classList.remove('hidden');
+                }
+                if (fallbackEl) {
+                    fallbackEl.classList.add('hidden');
+                }
+                showNotification('Media Loaded', `Attached ${file.name}`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function autoBindUploadedFiles(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            let boundCount = 0;
+
+            files.forEach(file => {
+                const name = file.name.toLowerCase();
+                if (file.type.startsWith('video/') || name.includes('recording') || name.endsWith('.mp4')) {
+                    customMediaUrls['polysense-video'] = URL.createObjectURL(file);
+                    boundCount++;
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    let targetImgId = null;
+                    let targetFallbackId = null;
+
+                    if (name.includes('063100') || name.includes('polysense')) {
+                        targetImgId = 'polysense-img';
+                        targetFallbackId = 'polysense-img-fallback';
+                    } else if (name.includes('142216')) {
+                        targetImgId = 'cert-dbms1-img';
+                        targetFallbackId = 'cert-dbms1-fallback';
+                    } else if (name.includes('142230')) {
+                        targetImgId = 'cert-dbms2-img';
+                        targetFallbackId = 'cert-dbms2-fallback';
+                    } else if (name.includes('142520') || name.includes('wipro')) {
+                        targetImgId = 'cert-wipro-img';
+                        targetFallbackId = 'cert-wipro-fallback';
+                    }
+
+                    if (targetImgId) {
+                        customMediaUrls[targetImgId] = dataUrl;
+                        const imgEl = document.getElementById(targetImgId);
+                        const fallbackEl = document.getElementById(targetFallbackId);
+                        if (imgEl) {
+                            imgEl.src = dataUrl;
+                            imgEl.classList.remove('hidden');
+                        }
+                        if (fallbackEl) {
+                            fallbackEl.classList.add('hidden');
+                        }
+                    }
+                };
+                reader.readAsDataURL(file);
+                boundCount++;
+            });
+
+            showNotification('Media Auto-Attached', `Processed ${boundCount} file(s) into their matching slots.`);
+        }
+
+        function openPolySenseDemoModal() {
+            const videoSrc = customMediaUrls['polysense-video'] || 'Screen Recording 2026-12-02 225639.mp4';
+            modalVisualContainer.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-white">PolySense AI — Live Demo Recording</h3>
+                        <p class="text-xs text-slate-400">Screen Recording 2026-12-02 225639.mp4</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-white/15 bg-black overflow-hidden">
+                    <video id="polysense-demo-video" src="${videoSrc}" controls autoplay playsinline class="w-full max-h-[60vh] object-contain" onerror="this.classList.add('hidden'); document.getElementById('video-fallback').classList.remove('hidden');"></video>
+                    <div id="video-fallback" class="hidden p-8 text-center space-y-3">
+                        <p class="font-mono text-xs text-violet-300">Video File: Screen Recording 2026-12-02 225639.mp4</p>
+                        <p class="text-xs text-slate-400 max-w-md mx-auto">Click below to select your MP4 screen recording file to play it right here:</p>
+                        <label class="inline-block cursor-pointer px-4 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 border border-violet-500/40 font-mono text-xs text-white">
+                            Select Screen Recording MP4
+                            <input type="file" accept="video/*" class="hidden" onchange="loadLocalVideo(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between">
+                    <a href="https://github.com/Aarya-upadhyay/PolySense-AI" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-violet-400 hover:text-violet-300 inline-flex items-center gap-1.5">
+                        <span>View Repository on GitHub</span>
+                    </a>
+                    <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium text-white transition-colors">
+                        Close Demo
+                    </button>
+                </div>
+            `;
+            document.getElementById('modal-badge').textContent = 'LIVE DEMO RECORDING';
+            showModalBox();
+        }
+
+        function loadLocalVideo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            customMediaUrls['polysense-video'] = url;
+            const videoEl = document.getElementById('polysense-demo-video');
+            const fallbackEl = document.getElementById('video-fallback');
+            videoEl.src = url;
+            videoEl.classList.remove('hidden');
+            fallbackEl.classList.add('hidden');
+            videoEl.play();
+        }
+
+        function openCertificateModal(certKey) {
+            document.getElementById('modal-badge').textContent = 'VERIFIED CREDENTIAL';
+            const certMap = {
+                dbms1: {
+                    title: 'Infosys Springboard — Database Management System Part 1',
+                    imgId: 'cert-dbms1-img',
+                    defaultSrc: 'Screenshot 2026-12-13 142216.png'
+                },
+                dbms2: {
+                    title: 'Infosys Springboard — Database Management System Part 2',
+                    imgId: 'cert-dbms2-img',
+                    defaultSrc: 'Screenshot 2026-12-13 142230.png'
+                },
+                wipro: {
+                    title: 'Wipro TalentNext — Data Science with Python',
+                    imgId: 'cert-wipro-img',
+                    defaultSrc: 'Screenshot 2026-12-13 142520.png'
+                }
+            };
+
+            const cert = certMap[certKey];
+            if (!cert) return;
+            const imgSrc = customMediaUrls[cert.imgId] || cert.defaultSrc;
+
+            modalVisualContainer.innerHTML = `
+                <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-4">${cert.title}</h3>
+                <div class="rounded-2xl overflow-hidden border border-white/15 bg-white">
+                    <img id="modal-cert-img" src="${imgSrc}" alt="${cert.title}" class="w-full max-h-[65vh] object-contain mx-auto" onerror="this.classList.add('hidden'); document.getElementById('modal-cert-fallback').classList.remove('hidden');">
+                    <div id="modal-cert-fallback" class="hidden p-8 bg-surface text-center space-y-3">
+                        <p class="font-mono text-xs text-violet-300">Certificate File: ${cert.defaultSrc}</p>
+                        <label class="inline-block cursor-pointer px-4 py-2 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 border border-violet-500/40 font-mono text-xs text-white">
+                            Select Certificate Image
+                            <input type="file" accept="image/*" class="hidden" onchange="loadModalCertImage(event, '${cert.imgId}')">
+                        </label>
+                    </div>
+                </div>
+                <div class="mt-5 flex justify-end">
+                    <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium text-white transition-colors">Close Certificate</button>
+                </div>
+            `;
+            showModalBox();
+        }
+
+        function loadModalCertImage(event, imgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                customMediaUrls[imgId] = dataUrl;
+                const cardImg = document.getElementById(imgId);
+                if (cardImg) {
+                    cardImg.src = dataUrl;
+                    cardImg.classList.remove('hidden');
+                    if (cardImg.nextElementSibling) cardImg.nextElementSibling.classList.add('hidden');
+                }
+                const modalImg = document.getElementById('modal-cert-img');
+                const modalFallback = document.getElementById('modal-cert-fallback');
+                modalImg.src = dataUrl;
+                modalImg.classList.remove('hidden');
+                modalFallback.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showModalBox() {
+            previewModal.classList.remove('hidden');
+            previewModal.classList.add('flex');
+            setTimeout(() => {
+                previewModal.classList.remove('opacity-0');
+                modalCard.classList.remove('scale-95');
+                modalCard.classList.add('scale-100');
+            }, 15);
+        }
+
+        function closeModal() {
+            previewModal.classList.add('opacity-0');
+            modalCard.classList.remove('scale-100');
+            modalCard.classList.add('scale-95');
+            setTimeout(() => {
+                previewModal.classList.add('hidden');
+                previewModal.classList.remove('flex');
+            }, 250);
+        }
+
+        previewModal.addEventListener('click', (e) => {
+            if (e.target === previewModal) closeModal();
+        });
+
+        // ==========================================
+        // THREE.JS ABSTRACT 3D NEURAL DATA TOPOLOGY
+        // ==========================================
+        function initHeroNeuralVisual() {
+            const container = document.getElementById('hero-canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(55, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 26;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const neuralGroup = new THREE.Group();
+            if (window.innerWidth >= 1024) {
+                neuralGroup.position.x = 6.5;
+            }
+            scene.add(neuralGroup);
+
+            const geoOuter = new THREE.IcosahedronGeometry(9.5, 2);
+            const matWire = new THREE.MeshBasicMaterial({
+                color: 0x8B5CF6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.12
+            });
+            const outerMesh = new THREE.Mesh(geoOuter, matWire);
+            neuralGroup.add(outerMesh);
+
+            const geoInner = new THREE.OctahedronGeometry(5.2, 1);
+            const matInner = new THREE.MeshBasicMaterial({
+                color: 0x6366F1,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.22
+            });
+            const innerMesh = new THREE.Mesh(geoInner, matInner);
+            neuralGroup.add(innerMesh);
+
+            const particleCount = 180;
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            const colorViolet = new THREE.Color(0x8B5CF6);
+            const colorBlue = new THREE.Color(0x3B82F6);
+            const colorLavender = new THREE.Color(0xC4B5FD);
+
+            for (let i = 0; i < particleCount; i++) {
+                const radius = 5.5 + Math.random() * 6.5;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+
+                positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[i * 3 + 2] = radius * Math.cos(phi);
+
+                const chosenColor = i % 3 === 0 ? colorViolet : (i % 3 === 1 ? colorBlue : colorLavender);
+                colors[i * 3] = chosenColor.r;
+                colors[i * 3 + 1] = chosenColor.g;
+                colors[i * 3 + 2] = chosenColor.b;
+            }
+
+            const particleGeo = new THREE.BufferGeometry();
+            particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const particleMat = new THREE.PointsMaterial({
+                size: 0.18,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            const particleSystem = new THREE.Points(particleGeo, particleMat);
+            neuralGroup.add(particleSystem);
+
+            let targetX = 0;
+            let targetY = 0;
+            window.addEventListener('mousemove', (event) => {
+                targetX = (event.clientX / window.innerWidth - 0.5) * 0.6;
+                targetY = (event.clientY / window.innerHeight - 0.5) * 0.6;
+            });
+
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                neuralGroup.position.x = window.innerWidth >= 1024 ? 6.5 : 0;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                outerMesh.rotation.y += 0.0018;
+                outerMesh.rotation.x += 0.0008;
+
+                innerMesh.rotation.y -= 0.0032;
+                innerMesh.rotation.z += 0.0015;
+
+                particleSystem.rotation.y += 0.0012;
+
+                neuralGroup.rotation.y += (targetX - neuralGroup.rotation.y) * 0.03;
+                neuralGroup.rotation.x += (targetY - neuralGroup.rotation.x) * 0.03;
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+        }
+
+        window.addEventListener('load', initHeroNeuralVisual);
+    </script>
+</body>
+</html>
